@@ -1,0 +1,7 @@
+// Every failure, retry and recovery, with its reason.
+AppEvents
+| where Name in ("retry_scheduled", "agent_gave_up", "job_failed", "job_recovered", "job_replayed")
+| extend p = Properties
+| project TimeGenerated, event = Name, reason = coalesce(tostring(p.reason), tostring(p.recovery)),
+    attempt = toint(p.attempt), correlation_id = tostring(p.correlation_id), trace_id = OperationId
+| order by TimeGenerated desc

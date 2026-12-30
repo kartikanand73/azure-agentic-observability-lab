@@ -1,0 +1,691 @@
+{
+  "version": "Notebook/1.0",
+  "items": [
+    {
+      "type": 1,
+      "content": {
+        "json": "## Claims lab\nSynthetic claims only. Pick a claim to follow it through every view."
+      },
+      "name": "item-0"
+    },
+    {
+      "type": 9,
+      "content": {
+        "version": "KqlParameterItem/1.0",
+        "style": "pills",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "parameters": [
+          {
+            "id": "4f1d7f0e-0f43-4c55-9d1d-000000000001",
+            "version": "KqlParameterItem/1.0",
+            "name": "TimeRange",
+            "label": "Time range",
+            "type": 4,
+            "isRequired": true,
+            "value": {
+              "durationMs": 3600000
+            },
+            "typeSettings": {
+              "selectableValues": [
+                {
+                  "durationMs": 3600000
+                },
+                {
+                  "durationMs": 14400000
+                },
+                {
+                  "durationMs": 86400000
+                },
+                {
+                  "durationMs": 259200000
+                },
+                {
+                  "durationMs": 604800000
+                }
+              ],
+              "allowCustom": true
+            }
+          },
+          {
+            "id": "4f1d7f0e-0f43-4c55-9d1d-000000000002",
+            "version": "KqlParameterItem/1.0",
+            "name": "CorrelationId",
+            "label": "Correlation ID",
+            "type": 1,
+            "value": "",
+            "description": "Click a claim in the list, or paste an ID. Empty shows all."
+          }
+        ]
+      },
+      "name": "item-1"
+    },
+    {
+      "type": 11,
+      "content": {
+        "version": "LinkItem/1.0",
+        "style": "tabs",
+        "links": [
+          {
+            "id": "tab-0",
+            "cellValue": "View",
+            "linkTarget": "parameter",
+            "linkLabel": "Business operations",
+            "subTarget": "Business operations",
+            "preText": "",
+            "style": "link"
+          },
+          {
+            "id": "tab-1",
+            "cellValue": "View",
+            "linkTarget": "parameter",
+            "linkLabel": "Platform health",
+            "subTarget": "Platform health",
+            "preText": "",
+            "style": "link"
+          },
+          {
+            "id": "tab-2",
+            "cellValue": "View",
+            "linkTarget": "parameter",
+            "linkLabel": "Agent operations",
+            "subTarget": "Agent operations",
+            "preText": "",
+            "style": "link"
+          }
+        ]
+      },
+      "name": "item-2"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "// Every job once, in its current state. The highest sequence number is the latest change,\n// so retries and late log records can't change the count.\nAppEvents\n| where Name == \"job_transition\"\n| extend p = Properties\n| extend job_id = tostring(p.job_id), sequence = toint(p.sequence)\n| summarize arg_max(sequence, TimeGenerated, p), first_seen = min(TimeGenerated) by job_id\n| project job_id, state = tostring(p.stage), reason = tostring(p.reason), first_seen,\n    last_change = TimeGenerated, total_seconds = round(todouble(p.total_ms) / 1000, 1),\n    correlation_id = tostring(p.correlation_id)\n| order by first_seen desc\n| where \"{CorrelationId}\" == \"\" or correlation_id == \"{CorrelationId}\"\n| summarize jobs = count() by state | order by jobs desc",
+              "size": 1,
+              "title": "Claims by current state",
+              "visualization": "tiles",
+              "crossComponentResources": [
+                "__WORKSPACE_ID__"
+              ],
+              "noDataMessage": "Nothing in this time range.",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "tileSettings": {
+                "titleContent": {
+                  "columnMatch": "state",
+                  "formatter": 1
+                },
+                "leftContent": {
+                  "columnMatch": "jobs",
+                  "formatter": 12
+                },
+                "showBorder": true
+              }
+            },
+            "customWidth": "100"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "// Every job once, in its current state. The highest sequence number is the latest change,\n// so retries and late log records can't change the count.\nAppEvents\n| where Name == \"job_transition\"\n| extend p = Properties\n| extend job_id = tostring(p.job_id), sequence = toint(p.sequence)\n| summarize arg_max(sequence, TimeGenerated, p), first_seen = min(TimeGenerated) by job_id\n| project job_id, state = tostring(p.stage), reason = tostring(p.reason), first_seen,\n    last_change = TimeGenerated, total_seconds = round(todouble(p.total_ms) / 1000, 1),\n    correlation_id = tostring(p.correlation_id)\n| order by first_seen desc\n| where \"{CorrelationId}\" == \"\" or correlation_id == \"{CorrelationId}\"",
+              "size": 0,
+              "title": "Claims. Click one to see where its time went.",
+              "visualization": "table",
+              "crossComponentResources": [
+                "__WORKSPACE_ID__"
+              ],
+              "noDataMessage": "Nothing in this time range.",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "exportFieldName": "correlation_id",
+              "exportParameterName": "CorrelationId",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "state",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "colors",
+                      "thresholdsGrid": [
+                        {
+                          "operator": "==",
+                          "thresholdValue": "COMPLETED",
+                          "representation": "green",
+                          "text": "{0}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "FAILED",
+                          "representation": "redBright",
+                          "text": "{0}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "REJECTED",
+                          "representation": "orange",
+                          "text": "{0}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "PROCESSING",
+                          "representation": "blue",
+                          "text": "{0}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "QUEUED",
+                          "representation": "lightBlue",
+                          "text": "{0}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "DISPATCHING",
+                          "representation": "lightBlue",
+                          "text": "{0}"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "INGESTED",
+                          "representation": "gray",
+                          "text": "{0}"
+                        },
+                        {
+                          "operator": "Default",
+                          "representation": "gray",
+                          "text": "{0}"
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "filter": true,
+                "rowLimit": 500
+              }
+            },
+            "customWidth": "100"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "// Where one finished claim spent its time. The stages add up exactly to the total,\n// because agent time is already taken out of worker time.\nlet id = \"{CorrelationId}\";\nAppEvents\n| where Name == \"job_transition\" and tostring(Properties.correlation_id) == id\n| extend p = Properties\n| where isnotempty(p.total_ms)\n| mv-expand stage = pack_array(\"ingestion_ms\", \"scheduler_wait_ms\", \"dispatch_ms\", \"queue_wait_ms\", \"worker_ms\", \"agent_ms\") to typeof(string)\n| project stage = replace_string(stage, \"_ms\", \"\"), seconds = round(todouble(p[stage]) / 1000, 2),\n    percent = round(100.0 * todouble(p[stage]) / max_of(todouble(p.total_ms), 1.0), 1)\n| order by seconds desc",
+              "size": 1,
+              "title": "Where its time went (seconds)",
+              "visualization": "barchart",
+              "crossComponentResources": [
+                "__WORKSPACE_ID__"
+              ],
+              "noDataMessage": "Nothing in this time range.",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange"
+            },
+            "customWidth": "50",
+            "conditionalVisibility": {
+              "parameterName": "CorrelationId",
+              "comparison": "isNotEqualTo",
+              "value": ""
+            }
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "// Everything that happened to one claim, in order.\nlet id = \"{CorrelationId}\";\nAppEvents\n| where tostring(Properties.correlation_id) == id\n| extend p = Properties\n| project TimeGenerated, event = Name, stage = tostring(p.stage), outcome = tostring(p.outcome),\n    reason = tostring(p.reason), attempt = toint(p.attempt), component = tostring(p.component),\n    duration_ms = tolong(p.duration_ms), trace_id = OperationId, span_id = ParentId\n| order by TimeGenerated asc",
+              "size": 0,
+              "title": "What happened to it",
+              "visualization": "table",
+              "crossComponentResources": [
+                "__WORKSPACE_ID__"
+              ],
+              "noDataMessage": "Nothing in this time range.",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange"
+            },
+            "customWidth": "50",
+            "conditionalVisibility": {
+              "parameterName": "CorrelationId",
+              "comparison": "isNotEqualTo",
+              "value": ""
+            }
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "// From one correlation ID to every trace that belongs to it.\n// Scheduled mode has several: the timer starts a new trace, so upload, dispatch and work are linked,\n// not joined. agent_trace_id shows whether the agent continued the worker's trace.\nlet id = \"{CorrelationId}\";\nunion\n    (AppEvents | where tostring(Properties.correlation_id) == id\n        | project trace_id = OperationId, seen_in = strcat(tostring(Properties.component), \": \", Name), TimeGenerated),\n    (AppEvents | where tostring(Properties.correlation_id) == id and isnotempty(Properties.agent_trace_id)\n        | project trace_id = tostring(Properties.agent_trace_id), seen_in = \"reported by the agent\", TimeGenerated)\n| where isnotempty(trace_id)\n| summarize first_seen = min(TimeGenerated), seen_in = make_set(seen_in, 10) by trace_id\n| order by first_seen asc",
+              "size": 0,
+              "title": "Its traces",
+              "visualization": "table",
+              "crossComponentResources": [
+                "__WORKSPACE_ID__"
+              ],
+              "noDataMessage": "Nothing in this time range.",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange"
+            },
+            "customWidth": "100",
+            "conditionalVisibility": {
+              "parameterName": "CorrelationId",
+              "comparison": "isNotEqualTo",
+              "value": ""
+            }
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "// The timed steps of one claim, across all its traces. In durable mode this includes the\n// orchestration and each activity.\nlet id = \"{CorrelationId}\";\nlet traces = AppEvents\n    | where tostring(Properties.correlation_id) == id\n    | mv-expand trace = pack_array(OperationId, tostring(Properties.agent_trace_id)) to typeof(string)\n    | where isnotempty(trace)\n    | distinct trace;\nunion AppRequests, AppDependencies\n| where OperationId in (traces)\n| where isempty(tostring(Properties.correlation_id)) or tostring(Properties.correlation_id) == id\n| project TimeGenerated, step = Name, duration_ms = round(DurationMs, 0), Success, service = AppRoleName,\n    trace_id = OperationId, span_id = Id, parent_id = ParentId\n| order by TimeGenerated asc",
+              "size": 0,
+              "title": "Its timed steps",
+              "visualization": "table",
+              "crossComponentResources": [
+                "__WORKSPACE_ID__"
+              ],
+              "noDataMessage": "Nothing in this time range.",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange"
+            },
+            "customWidth": "100",
+            "conditionalVisibility": {
+              "parameterName": "CorrelationId",
+              "comparison": "isNotEqualTo",
+              "value": ""
+            }
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "// Every job once, in its current state. The highest sequence number is the latest change,\n// so retries and late log records can't change the count.\nAppEvents\n| where Name == \"job_transition\"\n| extend p = Properties\n| extend job_id = tostring(p.job_id), sequence = toint(p.sequence)\n| summarize arg_max(sequence, TimeGenerated, p), first_seen = min(TimeGenerated) by job_id\n| project job_id, state = tostring(p.stage), reason = tostring(p.reason), first_seen,\n    last_change = TimeGenerated, total_seconds = round(todouble(p.total_ms) / 1000, 1),\n    correlation_id = tostring(p.correlation_id)\n| order by first_seen desc\n| where state == 'REJECTED'\n| summarize claims = count() by reason",
+              "size": 1,
+              "title": "Why claims were rejected",
+              "visualization": "piechart",
+              "crossComponentResources": [
+                "__WORKSPACE_ID__"
+              ],
+              "noDataMessage": "Nothing in this time range.",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange"
+            },
+            "customWidth": "50"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "// Every job once, in its current state. The highest sequence number is the latest change,\n// so retries and late log records can't change the count.\nAppEvents\n| where Name == \"job_transition\"\n| extend p = Properties\n| extend job_id = tostring(p.job_id), sequence = toint(p.sequence)\n| summarize arg_max(sequence, TimeGenerated, p), first_seen = min(TimeGenerated) by job_id\n| project job_id, state = tostring(p.stage), reason = tostring(p.reason), first_seen,\n    last_change = TimeGenerated, total_seconds = round(todouble(p.total_ms) / 1000, 1),\n    correlation_id = tostring(p.correlation_id)\n| order by first_seen desc\n| where state !in ('COMPLETED', 'FAILED', 'REJECTED')\n| extend waiting_minutes = round((now() - first_seen) / 1m, 1)\n| top 10 by waiting_minutes",
+              "size": 0,
+              "title": "Claims waiting longest",
+              "visualization": "table",
+              "crossComponentResources": [
+                "__WORKSPACE_ID__"
+              ],
+              "noDataMessage": "Nothing in this time range.",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "exportFieldName": "correlation_id",
+              "exportParameterName": "CorrelationId"
+            },
+            "customWidth": "50"
+          }
+        ]
+      },
+      "conditionalVisibility": {
+        "parameterName": "View",
+        "comparison": "isEqualTo",
+        "value": "Business operations"
+      },
+      "name": "item-3"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 10,
+            "content": {
+              "version": "MetricsItem/2.0",
+              "size": 1,
+              "chartType": 2,
+              "resourceType": "microsoft.servicebus/namespaces",
+              "metricScope": 0,
+              "resourceIds": [
+                "__SERVICEBUS_ID__"
+              ],
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "metrics": [
+                {
+                  "namespace": "microsoft.servicebus/namespaces",
+                  "metric": "microsoft.servicebus/namespaces--DeadletteredMessages",
+                  "aggregation": 3,
+                  "splitBy": "EntityName"
+                }
+              ],
+              "title": "Dead-lettered messages",
+              "gridSettings": {
+                "rowLimit": 100
+              }
+            },
+            "customWidth": "50"
+          },
+          {
+            "type": 10,
+            "content": {
+              "version": "MetricsItem/2.0",
+              "size": 1,
+              "chartType": 2,
+              "resourceType": "microsoft.servicebus/namespaces",
+              "metricScope": 0,
+              "resourceIds": [
+                "__SERVICEBUS_ID__"
+              ],
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "metrics": [
+                {
+                  "namespace": "microsoft.servicebus/namespaces",
+                  "metric": "microsoft.servicebus/namespaces--ActiveMessages",
+                  "aggregation": 3,
+                  "splitBy": "EntityName"
+                }
+              ],
+              "title": "Waiting messages",
+              "gridSettings": {
+                "rowLimit": 100
+              }
+            },
+            "customWidth": "50"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "// The slowest stage across all finished claims.\nAppEvents\n| where Name == \"job_transition\" and isnotempty(Properties.total_ms)\n| extend p = Properties\n| summarize arg_max(toint(p.sequence), p) by job_id = tostring(p.job_id)\n| mv-expand stage = pack_array(\"ingestion_ms\", \"scheduler_wait_ms\", \"dispatch_ms\", \"queue_wait_ms\", \"worker_ms\", \"agent_ms\") to typeof(string)\n| extend seconds = todouble(p[stage]) / 1000\n| summarize jobs = count(), average = round(avg(seconds), 2), p95 = round(percentile(seconds, 95), 2),\n    slowest = round(max(seconds), 2) by stage = replace_string(stage, \"_ms\", \"\")\n| order by p95 desc",
+              "size": 0,
+              "title": "Time by stage (seconds)",
+              "visualization": "table",
+              "crossComponentResources": [
+                "__WORKSPACE_ID__"
+              ],
+              "noDataMessage": "Nothing in this time range.",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange"
+            },
+            "customWidth": "50"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "// Time spent waiting (timer and queues) against time spent working (functions and agent).\nAppEvents\n| where Name == \"job_transition\" and tostring(Properties.stage) == \"COMPLETED\"\n| extend p = Properties\n| extend waiting = todouble(p.ingestion_ms) + todouble(p.scheduler_wait_ms) + todouble(p.dispatch_ms) + todouble(p.queue_wait_ms),\n    working = todouble(p.worker_ms) + todouble(p.agent_ms)\n| summarize waiting_seconds = round(avg(waiting) / 1000, 2), working_seconds = round(avg(working) / 1000, 2)\n    by bin(TimeGenerated, 5m)\n| order by TimeGenerated asc",
+              "size": 1,
+              "title": "Waiting and working time (seconds)",
+              "visualization": "linechart",
+              "crossComponentResources": [
+                "__WORKSPACE_ID__"
+              ],
+              "noDataMessage": "Nothing in this time range.",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange"
+            },
+            "customWidth": "50"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "// Every failure, retry and recovery, with its reason.\nAppEvents\n| where Name in (\"retry_scheduled\", \"agent_gave_up\", \"job_failed\", \"job_recovered\", \"job_replayed\")\n| extend p = Properties\n| project TimeGenerated, event = Name, reason = coalesce(tostring(p.reason), tostring(p.recovery)),\n    attempt = toint(p.attempt), correlation_id = tostring(p.correlation_id), trace_id = OperationId\n| order by TimeGenerated desc\n| where \"{CorrelationId}\" == \"\" or correlation_id == \"{CorrelationId}\"",
+              "size": 0,
+              "title": "Failures, retries and recoveries",
+              "visualization": "table",
+              "crossComponentResources": [
+                "__WORKSPACE_ID__"
+              ],
+              "noDataMessage": "Nothing in this time range.",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "exportFieldName": "correlation_id",
+              "exportParameterName": "CorrelationId"
+            },
+            "customWidth": "100"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "AppRequests\n| summarize runs = count(), failed = countif(Success == false), p95_seconds = round(percentile(DurationMs, 95) / 1000, 2) by function = Name, service = AppRoleName\n| order by runs desc",
+              "size": 0,
+              "title": "Function runs",
+              "visualization": "table",
+              "crossComponentResources": [
+                "__WORKSPACE_ID__"
+              ],
+              "noDataMessage": "Nothing in this time range.",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange"
+            },
+            "customWidth": "50"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "AppEvents\n| where Name == 'stuck_jobs_checked'\n| project TimeGenerated, stuck_jobs = toint(Properties['count'])\n| top 10 by TimeGenerated",
+              "size": 0,
+              "title": "Stuck-job check. No recent row means the check itself is down.",
+              "visualization": "table",
+              "crossComponentResources": [
+                "__WORKSPACE_ID__"
+              ],
+              "noDataMessage": "Nothing in this time range.",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange"
+            },
+            "customWidth": "50"
+          }
+        ]
+      },
+      "conditionalVisibility": {
+        "parameterName": "View",
+        "comparison": "isEqualTo",
+        "value": "Platform health"
+      },
+      "name": "item-4"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "// One row per agent call: how long it took and how many tokens it used.\nAppEvents\n| where Name == \"agent_finished\"\n| extend p = Properties\n| project TimeGenerated, outcome = tostring(p.outcome), reason = tostring(p.reason), attempt = toint(p.attempt),\n    seconds = round(todouble(p.duration_ms) / 1000, 2), model = tostring(p.model),\n    input_tokens = tolong(p.input_tokens), output_tokens = tolong(p.output_tokens),\n    unsupported_figures = toint(p.unsupported_figures), correlation_id = tostring(p.correlation_id),\n    agent_trace_id = tostring(p.agent_trace_id)\n| order by TimeGenerated desc\n| where \"{CorrelationId}\" == \"\" or correlation_id == \"{CorrelationId}\"",
+              "size": 0,
+              "title": "Agent calls",
+              "visualization": "table",
+              "crossComponentResources": [
+                "__WORKSPACE_ID__"
+              ],
+              "noDataMessage": "Nothing in this time range.",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "exportFieldName": "correlation_id",
+              "exportParameterName": "CorrelationId"
+            },
+            "customWidth": "100"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "// One row per agent call: how long it took and how many tokens it used.\nAppEvents\n| where Name == \"agent_finished\"\n| extend p = Properties\n| project TimeGenerated, outcome = tostring(p.outcome), reason = tostring(p.reason), attempt = toint(p.attempt),\n    seconds = round(todouble(p.duration_ms) / 1000, 2), model = tostring(p.model),\n    input_tokens = tolong(p.input_tokens), output_tokens = tolong(p.output_tokens),\n    unsupported_figures = toint(p.unsupported_figures), correlation_id = tostring(p.correlation_id),\n    agent_trace_id = tostring(p.agent_trace_id)\n| order by TimeGenerated desc\n| summarize median = percentile(seconds, 50), p95 = percentile(seconds, 95) by bin(TimeGenerated, 5m)",
+              "size": 1,
+              "title": "Response time (seconds)",
+              "visualization": "linechart",
+              "crossComponentResources": [
+                "__WORKSPACE_ID__"
+              ],
+              "noDataMessage": "Nothing in this time range.",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange"
+            },
+            "customWidth": "50"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "// One row per agent call: how long it took and how many tokens it used.\nAppEvents\n| where Name == \"agent_finished\"\n| extend p = Properties\n| project TimeGenerated, outcome = tostring(p.outcome), reason = tostring(p.reason), attempt = toint(p.attempt),\n    seconds = round(todouble(p.duration_ms) / 1000, 2), model = tostring(p.model),\n    input_tokens = tolong(p.input_tokens), output_tokens = tolong(p.output_tokens),\n    unsupported_figures = toint(p.unsupported_figures), correlation_id = tostring(p.correlation_id),\n    agent_trace_id = tostring(p.agent_trace_id)\n| order by TimeGenerated desc\n| summarize input = sum(input_tokens), output = sum(output_tokens) by bin(TimeGenerated, 5m)",
+              "size": 1,
+              "title": "Tokens",
+              "visualization": "barchart",
+              "crossComponentResources": [
+                "__WORKSPACE_ID__"
+              ],
+              "noDataMessage": "Nothing in this time range.",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange"
+            },
+            "customWidth": "50"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "AppEvents\n| where Name == 'agent_tool_called'\n| extend p = Properties, correlation_id = tostring(Properties.correlation_id)\n| where \"{CorrelationId}\" == \"\" or correlation_id == \"{CorrelationId}\"\n| summarize calls = count(), failed = countif(tostring(p.outcome) != 'ok') by tool = tostring(p.tool)",
+              "size": 0,
+              "title": "Tool calls",
+              "visualization": "table",
+              "crossComponentResources": [
+                "__WORKSPACE_ID__"
+              ],
+              "noDataMessage": "Nothing in this time range.",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange"
+            },
+            "customWidth": "50"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "// One row per agent call: how long it took and how many tokens it used.\nAppEvents\n| where Name == \"agent_finished\"\n| extend p = Properties\n| project TimeGenerated, outcome = tostring(p.outcome), reason = tostring(p.reason), attempt = toint(p.attempt),\n    seconds = round(todouble(p.duration_ms) / 1000, 2), model = tostring(p.model),\n    input_tokens = tolong(p.input_tokens), output_tokens = tolong(p.output_tokens),\n    unsupported_figures = toint(p.unsupported_figures), correlation_id = tostring(p.correlation_id),\n    agent_trace_id = tostring(p.agent_trace_id)\n| order by TimeGenerated desc\n| where \"{CorrelationId}\" == \"\" or correlation_id == \"{CorrelationId}\"\n| where outcome != 'ok' or unsupported_figures > 0",
+              "size": 0,
+              "title": "Answers refused or corrected by code",
+              "visualization": "table",
+              "crossComponentResources": [
+                "__WORKSPACE_ID__"
+              ],
+              "noDataMessage": "Nothing in this time range.",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "timeContext": {
+                "durationMs": 0
+              },
+              "timeContextFromParameter": "TimeRange",
+              "exportFieldName": "correlation_id",
+              "exportParameterName": "CorrelationId"
+            },
+            "customWidth": "50"
+          }
+        ]
+      },
+      "conditionalVisibility": {
+        "parameterName": "View",
+        "comparison": "isEqualTo",
+        "value": "Agent operations"
+      },
+      "name": "item-5"
+    }
+  ],
+  "fallbackResourceIds": [
+    "__WORKSPACE_ID__"
+  ],
+  "$schema": "https://github.com/Microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json"
+}

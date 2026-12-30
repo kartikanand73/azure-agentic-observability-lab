@@ -1,0 +1,12 @@
+// From one correlation ID to every trace that belongs to it.
+// Scheduled mode has several: the timer starts a new trace, so upload, dispatch and work are linked,
+// not joined. agent_trace_id shows whether the agent continued the worker's trace.
+let id = "PASTE-CORRELATION-ID";
+union
+    (AppEvents | where tostring(Properties.correlation_id) == id
+        | project trace_id = OperationId, seen_in = strcat(tostring(Properties.component), ": ", Name), TimeGenerated),
+    (AppEvents | where tostring(Properties.correlation_id) == id and isnotempty(Properties.agent_trace_id)
+        | project trace_id = tostring(Properties.agent_trace_id), seen_in = "reported by the agent", TimeGenerated)
+| where isnotempty(trace_id)
+| summarize first_seen = min(TimeGenerated), seen_in = make_set(seen_in, 10) by trace_id
+| order by first_seen asc

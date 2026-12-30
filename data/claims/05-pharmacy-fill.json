@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "synthetic": true,
+  "claim_id": "CLM-00000005",
+  "claim_type": "pharmacy",
+  "member_id": "MBR-900005",
+  "payer_id": "PYR-0001",
+  "provider": {
+    "npi": "0000000005",
+    "name": "Example Pharmacy"
+  },
+  "service_from": "2026-11-03",
+  "service_to": "2026-11-03",
+  "submitted_at": "2026-11-10T14:30:00Z",
+  "currency": "USD",
+  "diagnosis_codes": [],
+  "lines": [
+    {
+      "line_number": 1,
+      "procedure_code": "00000-0000-01",
+      "units": 30,
+      "charge_amount": "24.90"
+    }
+  ],
+  "total_charge_amount": "24.90"
+}

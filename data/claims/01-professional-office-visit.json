@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "synthetic": true,
+  "claim_id": "CLM-00000001",
+  "claim_type": "professional",
+  "member_id": "MBR-900001",
+  "payer_id": "PYR-0001",
+  "provider": {
+    "npi": "0000000001",
+    "name": "Example Family Clinic"
+  },
+  "service_from": "2026-11-03",
+  "service_to": "2026-11-03",
+  "submitted_at": "2026-11-10T14:30:00Z",
+  "currency": "USD",
+  "diagnosis_codes": [
+    "J06.9"
+  ],
+  "lines": [
+    {
+      "line_number": 1,
+      "procedure_code": "99213",
+      "units": 1,
+      "charge_amount": "145.00"
+    }
+  ],
+  "total_charge_amount": "145.00"
+}

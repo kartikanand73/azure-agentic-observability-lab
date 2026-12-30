@@ -1,0 +1,10 @@
+// The slowest stage across all finished claims.
+AppEvents
+| where Name == "job_transition" and isnotempty(Properties.total_ms)
+| extend p = Properties
+| summarize arg_max(toint(p.sequence), p) by job_id = tostring(p.job_id)
+| mv-expand stage = pack_array("ingestion_ms", "scheduler_wait_ms", "dispatch_ms", "queue_wait_ms", "worker_ms", "agent_ms") to typeof(string)
+| extend seconds = todouble(p[stage]) / 1000
+| summarize jobs = count(), average = round(avg(seconds), 2), p95 = round(percentile(seconds, 95), 2),
+    slowest = round(max(seconds), 2) by stage = replace_string(stage, "_ms", "")
+| order by p95 desc

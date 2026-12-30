@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "synthetic": true,
+  "claim_id": "CLM-00000004",
+  "claim_type": "dental",
+  "member_id": "MBR-900004",
+  "payer_id": "PYR-0001",
+  "provider": {
+    "npi": "0000000004",
+    "name": "Example Dental Group"
+  },
+  "service_from": "2026-11-03",
+  "service_to": "2026-11-03",
+  "submitted_at": "2026-11-10T14:30:00Z",
+  "currency": "USD",
+  "diagnosis_codes": [],
+  "lines": [
+    {
+      "line_number": 1,
+      "procedure_code": "D1110",
+      "units": 1,
+      "charge_amount": "118.00"
+    },
+    {
+      "line_number": 2,
+      "procedure_code": "D0120",
+      "units": 1,
+      "charge_amount": "62.00"
+    }
+  ],
+  "total_charge_amount": "180.00"
+}

@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0",
+  "synthetic": true,
+  "claim_id": "CLM-00000002",
+  "claim_type": "professional",
+  "member_id": "MBR-900002",
+  "payer_id": "PYR-0001",
+  "provider": {
+    "npi": "0000000002",
+    "name": "Example Internal Medicine"
+  },
+  "service_from": "2026-11-03",
+  "service_to": "2026-11-03",
+  "submitted_at": "2026-11-10T14:30:00Z",
+  "currency": "USD",
+  "diagnosis_codes": [
+    "E11.9",
+    "I10"
+  ],
+  "lines": [
+    {
+      "line_number": 1,
+      "procedure_code": "99214",
+      "units": 1,
+      "charge_amount": "210.00"
+    },
+    {
+      "line_number": 2,
+      "procedure_code": "83036",
+      "units": 1,
+      "charge_amount": "38.50"
+    },
+    {
+      "line_number": 3,
+      "procedure_code": "80053",
+      "units": 1,
+      "charge_amount": "52.25"
+    }
+  ],
+  "total_charge_amount": "300.75"
+}

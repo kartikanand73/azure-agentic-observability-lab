@@ -1,0 +1,11 @@
+// Every job once, in its current state. The highest sequence number is the latest change,
+// so retries and late log records can't change the count.
+AppEvents
+| where Name == "job_transition"
+| extend p = Properties
+| extend job_id = tostring(p.job_id), sequence = toint(p.sequence)
+| summarize arg_max(sequence, TimeGenerated, p), first_seen = min(TimeGenerated) by job_id
+| project job_id, state = tostring(p.stage), reason = tostring(p.reason), first_seen,
+    last_change = TimeGenerated, total_seconds = round(todouble(p.total_ms) / 1000, 1),
+    correlation_id = tostring(p.correlation_id)
+| order by first_seen desc

@@ -1,0 +1,10 @@
+// One row per agent call: how long it took and how many tokens it used.
+AppEvents
+| where Name == "agent_finished"
+| extend p = Properties
+| project TimeGenerated, outcome = tostring(p.outcome), reason = tostring(p.reason), attempt = toint(p.attempt),
+    seconds = round(todouble(p.duration_ms) / 1000, 2), model = tostring(p.model),
+    input_tokens = tolong(p.input_tokens), output_tokens = tolong(p.output_tokens),
+    unsupported_figures = toint(p.unsupported_figures), correlation_id = tostring(p.correlation_id),
+    agent_trace_id = tostring(p.agent_trace_id)
+| order by TimeGenerated desc

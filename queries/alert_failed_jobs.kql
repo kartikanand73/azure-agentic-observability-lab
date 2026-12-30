@@ -1,0 +1,3 @@
+AppEvents
+| where Name == "job_transition" and tostring(Properties.stage) == "FAILED"
+| summarize jobs = dcount(tostring(Properties.job_id))

@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "synthetic": true,
+  "claim_id": "CLM-00000006",
+  "claim_type": "professional",
+  "member_id": "MBR-900006",
+  "payer_id": "PYR-0001",
+  "provider": {
+    "npi": "0000000006",
+    "name": "Example Community Health"
+  },
+  "service_from": "2026-11-03",
+  "service_to": "2026-11-03",
+  "submitted_at": "2026-11-10T14:30:00Z",
+  "currency": "USD",
+  "diagnosis_codes": [
+    "Z23"
+  ],
+  "lines": [
+    {
+      "line_number": 1,
+      "procedure_code": "90471",
+      "units": 1,
+      "charge_amount": "0.00"
+    }
+  ],
+  "total_charge_amount": "0.00"
+}

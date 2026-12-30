@@ -1,0 +1,9 @@
+// Time spent waiting (timer and queues) against time spent working (functions and agent).
+AppEvents
+| where Name == "job_transition" and tostring(Properties.stage) == "COMPLETED"
+| extend p = Properties
+| extend waiting = todouble(p.ingestion_ms) + todouble(p.scheduler_wait_ms) + todouble(p.dispatch_ms) + todouble(p.queue_wait_ms),
+    working = todouble(p.worker_ms) + todouble(p.agent_ms)
+| summarize waiting_seconds = round(avg(waiting) / 1000, 2), working_seconds = round(avg(working) / 1000, 2)
+    by bin(TimeGenerated, 5m)
+| order by TimeGenerated asc

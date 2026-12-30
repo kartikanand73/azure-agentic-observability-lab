@@ -1,0 +1,14 @@
+// The timed steps of one claim, across all its traces. In durable mode this includes the
+// orchestration and each activity.
+let id = "PASTE-CORRELATION-ID";
+let traces = AppEvents
+    | where tostring(Properties.correlation_id) == id
+    | mv-expand trace = pack_array(OperationId, tostring(Properties.agent_trace_id)) to typeof(string)
+    | where isnotempty(trace)
+    | distinct trace;
+union AppRequests, AppDependencies
+| where OperationId in (traces)
+| where isempty(tostring(Properties.correlation_id)) or tostring(Properties.correlation_id) == id
+| project TimeGenerated, step = Name, duration_ms = round(DurationMs, 0), Success, service = AppRoleName,
+    trace_id = OperationId, span_id = Id, parent_id = ParentId
+| order by TimeGenerated asc

@@ -1,0 +1,23 @@
+{
+  "version": "2.0",
+  "telemetryMode": "OpenTelemetry",
+  "functionTimeout": "00:04:30",
+  "extensionBundle": {
+    "id": "Microsoft.Azure.Functions.ExtensionBundle",
+    "version": "[4.30.0, 5.0.0)"
+  },
+  "extensions": {
+    "serviceBus": {
+      "maxConcurrentCalls": 4,
+      "maxAutoLockRenewalDuration": "00:10:00"
+    },
+    "durableTask": {
+      "hubName": "%TASK_HUB%",
+      "defaultVersion": "1.0",
+      "versionMatchStrategy": "CurrentOrOlder",
+      "versionFailureStrategy": "Reject",
+      "tracing": { "distributedTracingEnabled": true, "version": "V2" }
+    }
+  },
+  "logging": { "logLevel": { "default": "Warning", "Function": "Information", "claimslab": "Information" } }
+}

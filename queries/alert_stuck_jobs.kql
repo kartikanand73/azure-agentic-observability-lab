@@ -1,0 +1,3 @@
+AppEvents
+| where Name == "job_stuck"
+| summarize jobs = dcount(tostring(Properties.job_id))

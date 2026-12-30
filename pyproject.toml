@@ -1,0 +1,58 @@
+[project]
+name = "azure-agentic-observability-lab"
+version = "0.1.0"
+description = "Asynchronous agentic claim processing on Azure, built to be observed"
+requires-python = "==3.12.*"
+dependencies = [
+  "azure-functions==1.26.0",
+  "azure-functions-durable==1.7.0",
+  "azure-cosmos==4.17.2",
+  "azure-identity==1.27.1",
+  "azure-monitor-opentelemetry==1.8.13",
+  "azure-servicebus==7.15.0",
+  "azure-storage-blob==12.31.1",
+  "pydantic>=2.12,<3",
+  "requests>=2.32,<3",
+]
+
+[dependency-groups]
+dev = ["pytest>=8,<10", "ruff", "mypy", "types-requests", "httpx"]
+agent = [
+  "agent-framework-core==1.29.0",
+  "agent-framework-foundry==2.1.0",
+  "azure-ai-agentserver-invocations==1.4.0",
+]
+ops = ["azure-ai-projects==2.12.1", "azure-monitor-query"]
+
+[tool.uv]
+default-groups = ["dev", "agent", "ops"]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "functions", "agent", "."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM"]
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106"]
+"scripts/**" = ["S603", "S607"]
+"workbook/build.py" = ["E501"]
+"agent/main.py" = ["E402"]
+
+[tool.mypy]
+python_version = "3.12"
+mypy_path = "src:agent:scripts"
+explicit_package_bases = true
+strict = true
+follow_imports = "silent"
+plugins = ["pydantic.mypy"]
+[[tool.mypy.overrides]]
+module = ["azure.durable_functions.*", "azure.functions.*", "starlette.*"]
+ignore_missing_imports = true
+[[tool.mypy.overrides]]
+module = ["function_app", "functions.function_app"]
+disallow_untyped_decorators = false

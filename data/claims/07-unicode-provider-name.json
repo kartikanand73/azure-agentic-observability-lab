@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "synthetic": true,
+  "claim_id": "CLM-00000007",
+  "claim_type": "professional",
+  "member_id": "MBR-900007",
+  "payer_id": "PYR-0001",
+  "provider": {
+    "npi": "0000000007",
+    "name": "Clínica Ejemplo Niño Sano"
+  },
+  "service_from": "2026-11-03",
+  "service_to": "2026-11-03",
+  "submitted_at": "2026-11-10T14:30:00Z",
+  "currency": "USD",
+  "diagnosis_codes": [
+    "Z00.129"
+  ],
+  "lines": [
+    {
+      "line_number": 1,
+      "procedure_code": "99393",
+      "units": 1,
+      "charge_amount": "175.00"
+    }
+  ],
+  "total_charge_amount": "175.00"
+}

@@ -1,0 +1,7 @@
+# Copy to terraform.tfvars, which git ignores.
+subscription_id  = "00000000-0000-0000-0000-000000000000"
+location         = "eastus2"
+workflow_mode    = "scheduled"
+schedule_minutes = 1    # 5 is the normal setting
+fault_injection  = true # only for the demonstration
+alert_email      = ""

@@ -1,0 +1,9 @@
+// Everything that happened to one claim, in order.
+let id = "PASTE-CORRELATION-ID";
+AppEvents
+| where tostring(Properties.correlation_id) == id
+| extend p = Properties
+| project TimeGenerated, event = Name, stage = tostring(p.stage), outcome = tostring(p.outcome),
+    reason = tostring(p.reason), attempt = toint(p.attempt), component = tostring(p.component),
+    duration_ms = tolong(p.duration_ms), trace_id = OperationId, span_id = ParentId
+| order by TimeGenerated asc
