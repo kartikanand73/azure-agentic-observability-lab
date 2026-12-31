@@ -22,7 +22,7 @@ EXPECTED = {
 def test_functions_of_each_mode(mode):
     code = (
         "import json, function_app\n"
-        "print(json.dumps({f.get_function_name(): [b.type for b in f.get_bindings()]\n"
+        "print(json.dumps({f.get_function_name(): [[b.type, b.name] for b in f.get_bindings()]\n"
         "                  for f in function_app.app.get_functions()}))"
     )
     environment = {
@@ -36,7 +36,11 @@ def test_functions_of_each_mode(mode):
     assert done.returncode == 0, done.stderr[-2000:]
     found = json.loads(done.stdout.splitlines()[-1])
     assert set(found) == EXPECTED[mode]
-    assert "serviceBusTrigger" in found["ingest"]
+    bindings = [tuple(b) for each in found.values() for b in each]
+    assert "serviceBusTrigger" in {kind for kind, _ in bindings}
+    # Found live: the Durable extension reserves these names for its own binding data.
+    names = {name.lower() for kind, name in bindings if kind == "activityTrigger"}
+    assert not names & {"data", "instanceid"}
 
 
 def test_host_settings_support_versioned_workflows():

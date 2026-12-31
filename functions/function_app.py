@@ -111,13 +111,14 @@ def register_durable() -> None:
         return (yield from durable.orchestrate(context))
 
     def activity(name: str) -> None:
-        def run(data: dict, context: func.Context):  # type: ignore[no-untyped-def, type-arg]
+        def run(claim_job: dict, context: func.Context):  # type: ignore[no-untyped-def, type-arg]
             with invocation(context):
                 work = durable.Activities(settings.store("activity"), settings.analyzer())
-                return getattr(work, name)(data)
+                return getattr(work, name)(claim_job)
 
         run.__name__ = name
-        app.function_name(name)(app.activity_trigger(input_name="data")(run))
+        # Not "data": the Durable extension reserves that name, and the host rejects the function.
+        app.function_name(name)(app.activity_trigger(input_name="claim_job")(run))
 
     for name in ("prepare_claim", "apply_rules", "invoke_agent", "save_result", "save_failure"):
         activity(name)
