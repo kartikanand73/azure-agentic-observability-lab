@@ -17,7 +17,8 @@ from datetime import UTC, datetime
 from typing import Any
 
 import operate
-from common import ROOT, Azure, az, lab, saved_query, wait_for
+import requests
+from common import ROOT, Azure, lab, saved_query, wait_for
 
 from claimslab import faults
 from claimslab.identity import job_id_for, source_from_event
@@ -261,13 +262,18 @@ def telemetry(live: Live, report: Report, jobs: Any, done: Any, marks: dict[str,
 def alerts() -> int:
     """Asks Azure for its alert history. A fired alert is not yet a received one."""
     report = Report("alerts")
-    group = az("group", "show", "--name", lab().resource_group)["id"]
-    found = az(
-        "rest", "--method", "get", "--url",
-        f"https://management.azure.com{group.split('/resourceGroups')[0]}/providers/"
-        "Microsoft.AlertsManagement/alerts?api-version=2019-03-01"
-        f"&targetResourceGroup={lab().resource_group}&timeRange=1d",
-    )["value"]  # fmt: skip
+    token = Azure().credential.get_token("https://management.azure.com/.default").token
+    subscription = lab().claims_scope.split("/resourceGroups")[0]
+    answer = requests.get(
+        f"https://management.azure.com{subscription}/providers/Microsoft.AlertsManagement/alerts",
+        params={
+            "api-version": "2019-03-01", "timeRange": "1d",
+            "targetResourceGroup": lab().resource_group,
+        },
+        headers={"Authorization": f"Bearer {token}"}, timeout=60,
+    )  # fmt: skip
+    answer.raise_for_status()
+    found = answer.json()["value"]
     rows = [
         {
             "rule": a["properties"]["essentials"]["alertRule"].rpartition("/")[2],
