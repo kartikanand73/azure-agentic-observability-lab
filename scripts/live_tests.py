@@ -1,6 +1,7 @@
 """Tests against the real deployment. Needs fault_injection = true. About 20 agent calls.
 
     python scripts/live_tests.py workflows    results, duplicates, failures, traces, privacy
+    python scripts/live_tests.py queries      every saved query and Workbook query runs
     python scripts/live_tests.py alerts       which alerts fired, from Azure's own alert history
     python scripts/live_tests.py received --note "email at 10:42"    a person got the alert
 
@@ -91,7 +92,7 @@ def workflows() -> int:
 
     marks = {
         "name": f"SENTINEL-{secrets.token_hex(6)}",
-        "member_id": f"MBR-{secrets.randbelow(10**9):09d}",
+        "member_id": f"MBR-{secrets.randbelow(10**6):06d}",
         "npi": f"{secrets.randbelow(9 * 10**9) + 10**9}",
     }
     secret = json.loads((CLAIMS / BELOW).read_bytes())
@@ -264,6 +265,31 @@ def alerts() -> int:
     return report.save()
 
 
+def queries() -> int:
+    """Run every saved query, and every query inside the Workbook, against the real logs."""
+    report, azure = Report("queries"), Azure()
+    latest = azure.query(saved_query("current_state"), 24)
+    if not latest:
+        sys.exit("There are no jobs in the logs yet. Run the workflows action first.")
+    chosen = next((r for r in latest if r["state"] == "COMPLETED"), latest[0])["correlation_id"]
+    found = {
+        path.stem: saved_query(path.stem, chosen)
+        for path in sorted((ROOT / "queries").glob("*.kql"))
+    }
+    workbook = json.loads((ROOT / "workbook" / "workbook.json").read_text(encoding="utf-8"))
+    for view in (i for i in workbook["items"] if i["type"] == 12):
+        for item in (i for i in view["content"]["items"] if i["type"] == 3):
+            name = f"{view['conditionalVisibility']['value']}: {item['content']['title']}"
+            found[name] = item["content"]["query"].replace("{CorrelationId}", chosen)
+    for name, text in found.items():
+        try:
+            rows = azure.query(text, 24)
+            report.check(name, True, f"{len(rows)} rows")
+        except Exception as error:  # noqa: BLE001 - every broken query should be listed
+            report.check(name, False, str(error).replace("\n", " ")[:600])
+    return report.save()
+
+
 def received(note: str) -> int:
     report = Report("received")
     report.check("a person confirmed the notification", bool(note.strip()), note)
@@ -274,9 +300,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument("action", choices=("workflows", "alerts", "received"))
+    parser.add_argument("action", choices=("workflows", "queries", "alerts", "received"))
     parser.add_argument("--note", default="")
     chosen = parser.parse_args()
     if chosen.action == "received":
         sys.exit(received(chosen.note))
-    sys.exit({"workflows": workflows, "alerts": alerts}[chosen.action]())
+    sys.exit({"workflows": workflows, "queries": queries, "alerts": alerts}[chosen.action]())
