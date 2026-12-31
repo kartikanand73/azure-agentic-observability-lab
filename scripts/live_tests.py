@@ -30,7 +30,7 @@ AT_LIMIT = "11-professional-at-threshold.json"
 ABOVE = "12-professional-above-threshold.json"
 INVALID = "08-invalid-missing-claim-id.json"
 # AppGenAIContent is where Azure can move long prompts to.
-TABLES = "AppEvents, AppTraces, AppRequests, AppDependencies, AppExceptions"
+TABLES = "AppEvents, AppTraces, AppRequests, AppDependencies, AppExceptions, AppGenAIContent"
 
 
 class Report:
@@ -250,6 +250,8 @@ def telemetry(live: Live, report: Report, jobs: Any, done: Any, marks: dict[str,
         "| summarize n = count() by key, AppRoleName", 4,
     )  # fmt: skip
     report.check("privacy: no prompt or answer fields on any span", not hits, str(hits or ""))
+    hits = query(f"AppGenAIContent | {since} | summarize n = count() | where n > 0", 4)
+    report.check("privacy: Azure's table for prompts got nothing", not hits, str(hits or ""))
     stored = json.dumps(live.azure.store.get(last))
     report.check(
         "privacy: private fields are not in the job", not any(v in stored for v in marks.values())
