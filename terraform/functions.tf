@@ -37,6 +37,9 @@ resource "azurerm_function_app_flex_consumption" "app" {
   app_settings = {
     AZURE_CLIENT_ID = azurerm_user_assigned_identity.app.client_id
 
+    # The provider adds a key-based connection string here, which this account refuses. Empty means
+    # that the identity settings below are used.
+    AzureWebJobsStorage              = ""
     AzureWebJobsStorage__accountName = azurerm_storage_account.host.name
     AzureWebJobsStorage__credential  = "managedidentity"
     AzureWebJobsStorage__clientId    = azurerm_user_assigned_identity.app.client_id
