@@ -3,14 +3,14 @@ locals {
   app = azurerm_user_assigned_identity.app.principal_id
 
   app_roles = {
-    host_blobs       = [azurerm_storage_account.host.id, "Storage Blob Data Owner"]
-    host_queues      = [azurerm_storage_account.host.id, "Storage Queue Data Contributor"]
-    host_tables      = [azurerm_storage_account.host.id, "Storage Table Data Contributor"]
-    read_claims      = [azurerm_storage_container.claims.id, "Storage Blob Data Reader"]
-    receive_uploads  = [azurerm_servicebus_queue.ingestion.id, "Azure Service Bus Data Receiver"]
-    receive_jobs     = [azurerm_servicebus_queue.processing.id, "Azure Service Bus Data Receiver"]
-    send_jobs        = [azurerm_servicebus_queue.processing.id, "Azure Service Bus Data Sender"]
-    call_agent       = [azurerm_cognitive_account_project.claims.id, "Foundry Agent Consumer"]
+    host_blobs      = [azurerm_storage_account.host.id, "Storage Blob Data Owner"]
+    host_queues     = [azurerm_storage_account.host.id, "Storage Queue Data Contributor"]
+    host_tables     = [azurerm_storage_account.host.id, "Storage Table Data Contributor"]
+    read_claims     = [azurerm_storage_container.claims.id, "Storage Blob Data Reader"]
+    receive_uploads = [azurerm_servicebus_queue.ingestion.id, "Azure Service Bus Data Receiver"]
+    receive_jobs    = [azurerm_servicebus_queue.processing.id, "Azure Service Bus Data Receiver"]
+    send_jobs       = [azurerm_servicebus_queue.processing.id, "Azure Service Bus Data Sender"]
+    call_agent      = [azurerm_cognitive_account_project.claims.id, "Foundry Agent Consumer"]
   }
   event_grid_roles = {
     deliver     = [azurerm_servicebus_queue.ingestion.id, "Azure Service Bus Data Sender"]

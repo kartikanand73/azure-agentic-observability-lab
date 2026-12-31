@@ -100,11 +100,11 @@ variable "alert_email" {
 variable "alert_thresholds" {
   description = "Each alert fires when its value is above the number given here."
   type = object({
-    dead_letters         = number
-    stuck_jobs           = number
-    failed_jobs          = number
-    failed_jobs_minutes  = number
-    stuck_after_minutes  = number
+    dead_letters        = number
+    stuck_jobs          = number
+    failed_jobs         = number
+    failed_jobs_minutes = number
+    stuck_after_minutes = number
   })
   default = {
     dead_letters        = 0
