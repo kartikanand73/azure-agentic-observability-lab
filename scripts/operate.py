@@ -14,10 +14,9 @@ import sys
 from datetime import UTC, datetime
 from typing import Any
 
-from common import Azure, lab, saved_query, use_telemetry
-
 from claimslab.lifecycle import STAGES, breakdown
 from claimslab.operations import NotReplayable, replay
+from common import Azure, lab, saved_query, use_telemetry
 
 
 def table(rows: list[dict[str, Any]]) -> None:

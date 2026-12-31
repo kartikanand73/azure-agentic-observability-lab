@@ -7,9 +7,8 @@ python scripts/destroy.py --delete   delete it, after you type the resource grou
 import argparse
 import sys
 
-from common import az, confirm, lab, run, terraform
-
 import agent
+from common import az, confirm, lab, run, terraform
 
 
 def remaining(group: str, foundry: str) -> list[str]:

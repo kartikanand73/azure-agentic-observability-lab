@@ -12,10 +12,9 @@ import json
 import sys
 from collections import Counter
 
+import agent
 from common import TERRAFORM, Azure, az, confirm, lab, outputs, run, terraform
 from package import functions_package
-
-import agent
 
 PLAN = "lab.tfplan"
 FIXED_PRICE = {"azurerm_servicebus_namespace": "Service Bus Standard has a monthly base charge."}

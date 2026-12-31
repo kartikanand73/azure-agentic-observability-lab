@@ -12,10 +12,9 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "workbook")]
 
+import build  # noqa: E402
 import operate  # noqa: E402
 import package  # noqa: E402
-
-import build  # noqa: E402
 from claimslab import telemetry  # noqa: E402
 
 TERRAFORM = {p.name: p.read_text(encoding="utf-8") for p in (ROOT / "terraform").glob("*.tf")}
