@@ -29,6 +29,7 @@ BELOW = "02-professional-multi-line.json"
 AT_LIMIT = "11-professional-at-threshold.json"
 ABOVE = "12-professional-above-threshold.json"
 INVALID = "08-invalid-missing-claim-id.json"
+# AppGenAIContent is where Azure can move long prompts to.
 TABLES = "AppEvents, AppTraces, AppRequests, AppDependencies, AppExceptions"
 
 
@@ -99,7 +100,6 @@ def workflows() -> int:
     secret["provider"] = {"name": marks["name"], "npi": marks["npi"]}
     secret["member_id"] = marks["member_id"]
 
-    crash = faults.DISPATCH_CRASH if scheduled else faults.START_CRASH
     jobs = {
         "below": live.upload(BELOW),
         "at limit": live.upload(AT_LIMIT),
@@ -110,12 +110,17 @@ def workflows() -> int:
         "slow agent": live.upload(BELOW, faults.AGENT_DELAY),
         "one failure": live.upload(BELOW, faults.AGENT_FAILURE),
         "outage": live.upload(BELOW, faults.AGENT_OUTAGE),
-        "lost handoff": live.upload(BELOW, crash),
     }
-    if scheduled:
-        jobs["lost result"] = live.upload(BELOW, faults.RESULT_CRASH)
     send_duplicate(live, jobs["above"])
     done = {name: live.finish(job["id"], 25) for name, job in jobs.items()}
+    # A crash ends the whole process, along with any other claim in it, so these run alone.
+    crashes = (
+        {"lost handoff": faults.DISPATCH_CRASH, "lost result": faults.RESULT_CRASH}
+        if scheduled else {"lost handoff": faults.START_CRASH}
+    )  # fmt: skip
+    for name, fault in crashes.items():
+        jobs[name] = live.upload(BELOW, fault)
+        done[name] = live.finish(jobs[name]["id"], 25)
     report.facts["correlation_ids"] = {name: job["id"] for name, job in jobs.items()}
 
     for name, review in (("below", False), ("at limit", True), ("above", True)):
@@ -192,6 +197,8 @@ def replay(live: Live, report: Report, failed: str, scheduled: bool) -> None:
 def telemetry(live: Live, report: Report, jobs: Any, done: Any, marks: dict[str, str]) -> None:
     print("\nWaiting for telemetry to arrive.")
     query = live.azure.query
+    # Earlier deployments may have logged more, so the privacy checks only look at this run.
+    since = f"where TimeGenerated > datetime({report.started.isoformat()})"
     last = jobs["private"]["id"]
 
     def arrived() -> Any:
@@ -231,8 +238,18 @@ def telemetry(live: Live, report: Report, jobs: Any, done: Any, marks: dict[str,
         if len(value) < 8:
             continue
         safe = value.replace("\\", "\\\\").replace('"', '\\"')
-        hits = query(f'search in ({TABLES}) "{safe}" | summarize n = count() by $table', 4)
+        hits = query(
+            f'search in ({TABLES}) "{safe}" | {since} | summarize n = count() by $table', 4
+        )
         report.check(f"privacy: {what} is not in telemetry", not hits, str(hits or ""))
+    content = "gen_ai.input.messages", "gen_ai.output.messages", "gen_ai.system_instructions"
+    keys = ", ".join(f'"{k}"' for k in content)
+    hits = query(
+        f"union AppDependencies, AppRequests, AppTraces, AppEvents | {since} "
+        f"| mv-expand key = bag_keys(Properties) to typeof(string) | where key in ({keys}) "
+        "| summarize n = count() by key, AppRoleName", 4,
+    )  # fmt: skip
+    report.check("privacy: no prompt or answer fields on any span", not hits, str(hits or ""))
     stored = json.dumps(live.azure.store.get(last))
     report.check(
         "privacy: private fields are not in the job", not any(v in stored for v in marks.values())

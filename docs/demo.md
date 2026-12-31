@@ -9,7 +9,7 @@
 "This took more than 45 seconds longer than the others. The bar shows where: the agent. Not the queue, and not our code. The bars add up to the total, because agent time is taken out of worker time."
 
 **1:45 Follow the ID.** Point at the timeline, then the traces.
-"One correlation ID, several traces. The timer broke the chain, so the traces are linked, not joined. Merging them would make waiting look like work."
+"One correlation ID, two traces: the upload, and the work. They are linked, not joined. Merging them would make waiting look like work."
 
 **2:30 The failure.** Switch to *Platform health*. Click the failed job.
 "It was tried five times, for the same reason. Then its message went to the dead-letter queue, where nothing is lost and nothing loops."

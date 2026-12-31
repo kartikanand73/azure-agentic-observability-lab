@@ -298,6 +298,21 @@ def test_outage_ends_in_failed_and_the_dead_letter_queue(lab, events):
     assert len(events("retry_scheduled")) == 4 and len(events("job_failed")) == 1
 
 
+def test_failed_job_reaches_the_dead_letter_queue_after_a_recovery(lab):
+    """Found live: after a crash the job has a new message, with fewer deliveries than attempts."""
+    job_id = lab.upload(VALID, fault=faults.AGENT_OUTAGE)
+    lab.ingest()
+    lab.dispatch()
+    store = lab.store("crashed-worker")
+    store.move(store.get(job_id), Status.PROCESSING, lease_seconds=300, worker_attempts=3)
+    lab.work_queue.waiting.clear()
+    lab.clock.advance(301)
+    lab.dispatch()
+    lab.work()
+    assert lab.job(job_id)["status"] == "FAILED"
+    assert len(lab.work_queue.dead) == 1
+
+
 def test_outage_in_durable_mode(durable_lab):
     job_id = durable_lab.upload(VALID, fault=faults.AGENT_OUTAGE)
     before = durable_lab.clock()

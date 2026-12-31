@@ -9,6 +9,8 @@ let traces = AppEvents
 union AppRequests, AppDependencies
 | where OperationId in (traces)
 | where isempty(tostring(Properties.correlation_id)) or tostring(Properties.correlation_id) == id
+// The raw HTTP calls behind Cosmos DB and sign-in repeat what the named steps already show.
+| where not(Name matches regex @"^(GET|PUT|POST) /(dbs|msi|$)")
 | project TimeGenerated, step = Name, duration_ms = round(DurationMs, 0), Success, service = AppRoleName,
     trace_id = OperationId, span_id = Id, parent_id = ParentId
 | order by TimeGenerated asc

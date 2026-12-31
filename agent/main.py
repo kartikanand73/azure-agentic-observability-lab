@@ -25,7 +25,11 @@ os.environ.setdefault("COMPONENT", "agent")
 logging.getLogger(telemetry.LOGGER_NAME).setLevel(logging.INFO)
 MODEL = os.environ["MODEL_DEPLOYMENT"]
 ALLOWED_ACCOUNT = os.environ["CLAIMS_ACCOUNT_URL"]
-app = InvocationAgentServerHost()
+# Not the standard variable, on purpose. If the Foundry project itself is connected to Application
+# Insights, Foundry's own service records every prompt and answer there. That has no off switch.
+app = InvocationAgentServerHost(
+    applicationinsights_connection_string=os.getenv("AGENT_TELEMETRY_CONNECTION")
+)
 _credential = DefaultAzureCredential()
 
 

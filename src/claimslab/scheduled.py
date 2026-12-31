@@ -54,7 +54,9 @@ class Dispatcher:
             return "exhausted"
         attempt = job["dispatch_attempts"] + 1
         name = job["source"]["name"]
-        with telemetry.span("dispatch_job", job, link=job.get("traceparent")):
+        # One timer run sends many jobs, and Azure carries the sender's trace through the queue.
+        # With a trace per job, each claim can be read on its own.
+        with telemetry.span("dispatch_job", job, link=job.get("traceparent"), new_trace=True):
             job = self._store.move(
                 job, Status.DISPATCHING, reason="lease_expired" if recovering else None,
                 lease_seconds=self._limits.dispatch_lease_seconds, dispatch_attempts=attempt,
@@ -95,6 +97,10 @@ class Worker:
             job = self._store.get(item.job_id)
             if job is None:
                 raise RetryLater("job_not_found")
+            if job["status"] == Status.FAILED:
+                # A recovered job can fail before its newest message has used up its deliveries.
+                # Refusing it takes the message to the dead-letter queue, where an operator sees it.
+                raise RetryLater("job_already_failed")
             if Status(job["status"]) in TERMINAL:
                 telemetry.emit("duplicate_message_ignored", job, reason="job_finished")
                 return "duplicate"

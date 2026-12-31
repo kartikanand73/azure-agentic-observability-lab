@@ -36,26 +36,9 @@ resource "azurerm_cognitive_deployment" "model" {
   }
 }
 
-# Tells Foundry where to send agent traces. The agent host reads its connection string from this.
-resource "azapi_resource" "tracing" {
-  type      = "Microsoft.CognitiveServices/accounts/projects/connections@2025-06-01"
-  name      = "application-insights"
-  parent_id = azurerm_cognitive_account_project.claims.id
-  body = {
-    properties = {
-      category      = "AppInsights"
-      target        = azurerm_application_insights.lab.id
-      authType      = "ApiKey"
-      isSharedToAll = false
-      metadata      = { ApiType = "Azure", ResourceId = azurerm_application_insights.lab.id }
-    }
-  }
-  sensitive_body = {
-    properties = { credentials = { key = azurerm_application_insights.lab.connection_string } }
-  }
-  # Azure's published schema doesn't list the AppInsights category yet.
-  schema_validation_enabled = false
-}
+# The project is deliberately not connected to Application Insights. With a connection, Foundry's own
+# service writes every prompt and answer there, and no setting turns that off. The agent sends its own
+# telemetry instead, without content. The cost: Foundry's portal shows no traces for this project.
 
 # The agent itself is deployed by scripts/agent.py, because it is code with its own versions.
 locals {

@@ -1,6 +1,6 @@
 // From one correlation ID to every trace that belongs to it.
-// Scheduled mode has several: the timer starts a new trace, so upload, dispatch and work are linked,
-// not joined. agent_trace_id shows whether the agent continued the worker's trace.
+// Scheduled mode normally has two, linked to each other: one for the upload, and one from dispatch
+// through the queue and the worker to the agent. A recovered or replayed claim has more.
 let id = "PASTE-CORRELATION-ID";
 union
     (AppEvents | where tostring(Properties.correlation_id) == id

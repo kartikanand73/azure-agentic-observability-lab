@@ -13,7 +13,7 @@ from contextlib import suppress
 from datetime import timedelta
 from typing import Any
 
-from common import Azure, az, lab, wait_for
+from common import Azure, az, lab, outputs, wait_for
 from package import agent_package, digest
 
 # What the agent's own identity may do: read claims and call models. Nothing else.
@@ -30,6 +30,7 @@ def settings() -> dict[str, str]:
     return {
         "MODEL_DEPLOYMENT": lab().model_deployment,
         "CLAIMS_ACCOUNT_URL": lab().claims_account_url,
+        "AGENT_TELEMETRY_CONNECTION": outputs()["telemetry_connection"],
         "FAULT_INJECTION": "enabled" if lab().fault_injection else "disabled",
         "OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT": "false",
         "ENABLE_SENSITIVE_DATA": "false",

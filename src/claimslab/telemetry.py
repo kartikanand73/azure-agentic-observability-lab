@@ -13,7 +13,7 @@ from contextlib import contextmanager
 from typing import Any
 
 from opentelemetry import trace
-from opentelemetry.context import attach, detach
+from opentelemetry.context import Context, attach, detach
 from opentelemetry.propagate import extract
 from opentelemetry.trace import Link, SpanContext, SpanKind, Status, StatusCode, TraceFlags
 
@@ -39,6 +39,7 @@ def configure() -> None:
     # Libraries that can record prompts read these. Both must be off before they load.
     os.environ.setdefault("OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT", "false")
     os.environ.setdefault("ENABLE_SENSITIVE_DATA", "false")
+    os.environ.setdefault("OTEL_SERVICE_NAME", f"claims-{os.getenv('COMPONENT', 'functions')}")
     if not os.getenv("APPLICATIONINSIGHTS_CONNECTION_STRING"):
         return
     # The exporter keeps 5 traces a second by default. This small lab needs every trace.
@@ -66,13 +67,18 @@ def emit(
 @contextmanager
 def span(
     name: str, job: Mapping[str, Any] | None = None, *, link: str | None = None,
-    kind: SpanKind = SpanKind.INTERNAL,
+    kind: SpanKind = SpanKind.INTERNAL, new_trace: bool = False,
 ) -> Generator[None, None, None]:  # fmt: skip
-    """Time a unit of work. Failures keep the error's type only, never its text."""
+    """Time a unit of work. Failures keep the error's type only, never its text.
+
+    `new_trace` starts a trace of its own, linked to `link` and to the span it was started from.
+    """
     attributes = {"job_id": job["job_id"], "correlation_id": job["correlation_id"]} if job else {}
-    target = parse(link)
+    targets = [parse(link), parse(traceparent()) if new_trace else None]
+    links = [Link(t) for t in targets if t]
     with trace.get_tracer(LOGGER_NAME).start_as_current_span(
-        name, attributes=attributes, links=[Link(target)] if target else None, kind=kind,
+        name, attributes=attributes, links=links or None, kind=kind,
+        context=Context() if new_trace else None,
         record_exception=False, set_status_on_exception=False,
     ) as current:  # fmt: skip
         try:

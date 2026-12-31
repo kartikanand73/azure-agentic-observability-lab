@@ -92,6 +92,20 @@ def test_traces_are_linked_across_the_queue(lab, spans):
     assert work.links[0].context.span_id == dispatch.context.span_id
 
 
+def test_each_claim_of_one_timer_run_has_its_own_trace(lab, spans):
+    """Azure passes the sender's trace on to the worker, so it must hold one claim only."""
+    lab.upload(VALID)
+    lab.upload(ABOVE)
+    lab.ingest()
+    with telemetry.span("timer"):
+        lab.dispatch()
+    [timer] = [s for s in spans() if s.name == "timer"]
+    sent = [s for s in spans() if s.name == "dispatch_job"]
+    traces = {s.context.trace_id for s in sent}
+    assert len(traces) == 2 and timer.context.trace_id not in traces
+    assert all(timer.context.span_id in {k.context.span_id for k in s.links} for s in sent)
+
+
 # --- the model's words ---
 
 
