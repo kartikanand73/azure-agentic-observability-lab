@@ -67,5 +67,10 @@ resource "azurerm_function_app_flex_consumption" "app" {
     OTEL_TRACES_SAMPLER                                = "always_on"
   }
 
+  lifecycle {
+    # Azure adds this tag itself, to show the app's logs in the portal.
+    ignore_changes = [tags["hidden-link: /app-insights-resource-id"]]
+  }
+
   depends_on = [time_sleep.roles]
 }

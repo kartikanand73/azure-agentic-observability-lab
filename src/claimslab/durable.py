@@ -90,13 +90,13 @@ class Activities:
         """Decide the flag before the agent runs. Only the flag is returned."""
         job = self._job(data)
         with telemetry.span("apply_rules", job):
-            claim, _ = self._analyzer.load(job)
+            claim, _ = self._analyzer.load(job, first=False)
             return {"needs_review": rules_summary(claim, self._analyzer.limit)["needs_review"]}
 
     def invoke_agent(self, data: dict[str, Any]) -> dict[str, Any]:
         job = self._job(data)
         with telemetry.span("process_job", job):
-            claim, body = self._analyzer.load(job)
+            claim, body = self._analyzer.load(job, first=False)
             outcome = self._analyzer.ask(job, claim, body, data["attempt"])
             if outcome.error_code:
                 telemetry.emit(

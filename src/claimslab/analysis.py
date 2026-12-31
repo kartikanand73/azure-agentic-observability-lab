@@ -32,11 +32,12 @@ class Analyzer:
     ) -> None:  # fmt: skip
         self._blobs, self._agent, self.limit, self._sleep = blobs, agent, limit, sleep
 
-    def load(self, job: Job) -> tuple[Claim, bytes]:
+    def load(self, job: Job, *, first: bool = True) -> tuple[Claim, bytes]:
+        """`first` is False when a later step of the same job reads the claim again."""
         source = Source(**job["source"])
         with telemetry.span("load_claim", job):
             body = self._blobs.read(source)
-            if faults.fault_for(source.name) == faults.WORKER_DELAY:
+            if first and faults.fault_for(source.name) == faults.WORKER_DELAY:
                 self._sleep(faults.DELAY_SECONDS)
         return Claim.model_validate_json(body), body
 

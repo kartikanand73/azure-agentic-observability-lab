@@ -399,6 +399,12 @@ def test_a_delay_shows_up_in_its_own_stage(lab, events, monkeypatch, fault, stag
     assert final[stage] >= 45_000
 
 
+def test_slow_worker_is_slowed_once_in_both_modes(either):
+    either.upload(VALID, fault=faults.WORKER_DELAY)
+    either.run()
+    assert either.slept == [faults.DELAY_SECONDS]
+
+
 def test_retries_do_not_inflate_counts(lab, events):
     job_id = lab.upload(VALID, fault=faults.AGENT_FAILURE)
     lab.run()
