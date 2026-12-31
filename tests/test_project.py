@@ -1,6 +1,7 @@
 """Packages, Workbook, queries, Terraform and repository hygiene."""
 
 import json
+import os
 import re
 import subprocess
 import sys
@@ -15,6 +16,7 @@ sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "workbook")]
 import build  # noqa: E402
 import operate  # noqa: E402
 import package  # noqa: E402
+
 from claimslab import telemetry  # noqa: E402
 
 TERRAFORM = {p.name: p.read_text(encoding="utf-8") for p in (ROOT / "terraform").glob("*.tf")}
@@ -149,3 +151,13 @@ def test_agent_definition_is_valid():
 
     session = models.SessionConfiguration(idle_timeout_seconds=timedelta(minutes=2))
     assert session.as_dict() == {"idle_timeout_seconds": 120}
+
+
+@pytest.mark.parametrize("name", ["agent", "deploy", "destroy", "live_tests", "operate"])
+def test_each_script_starts_outside_pytest(name, tmp_path):
+    done = subprocess.run(  # noqa: S603
+        [sys.executable, str(ROOT / "scripts" / f"{name}.py"), "--help"],
+        cwd=tmp_path, capture_output=True, text=True, check=False,
+        env={k: v for k, v in os.environ.items() if k != "PYTHONPATH"},
+    )  # fmt: skip
+    assert done.returncode == 0, done.stderr[-800:]

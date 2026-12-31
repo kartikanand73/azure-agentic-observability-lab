@@ -10,12 +10,12 @@ from pathlib import Path
 
 import pytest
 from agent_framework import BaseChatClient, ChatResponse, Content, FunctionInvocationLayer, Message
+from claims_agent import AgentRunError, analyze
 from opentelemetry import trace
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 
-from claims_agent import AgentRunError, analyze
 from claimslab import faults, telemetry
 from claimslab.agent_client import FoundryAgent, StubAgent
 from claimslab.contract import AgentReply, AgentRequest, Findings, Source

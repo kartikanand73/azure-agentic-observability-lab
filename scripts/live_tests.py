@@ -16,13 +16,13 @@ import uuid
 from datetime import UTC, datetime
 from typing import Any
 
-import requests
-
 import operate
+import requests
+from common import ROOT, Azure, lab, saved_query, wait_for
+
 from claimslab import faults
 from claimslab.identity import job_id_for, source_from_event
 from claimslab.lifecycle import STAGES, TERMINAL, breakdown
-from common import ROOT, Azure, lab, saved_query, wait_for
 
 CLAIMS = ROOT / "data" / "claims"
 EVIDENCE = ROOT / "evidence"
