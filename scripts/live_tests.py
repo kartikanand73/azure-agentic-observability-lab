@@ -251,8 +251,13 @@ def telemetry(live: Live, report: Report, jobs: Any, done: Any, marks: dict[str,
         "| summarize n = count() by key, AppRoleName", 4,
     )  # fmt: skip
     report.check("privacy: no prompt or answer fields on any span", not hits, str(hits or ""))
-    hits = query(f"AppGenAIContent | {since} | summarize n = count() | where n > 0", 4)
-    report.check("privacy: Azure's table for prompts got nothing", not hits, str(hits or ""))
+    # This table always gets a row per model and tool span. The content columns must stay empty.
+    columns = "InputMessages, OutputMessages, SystemInstructions, ToolCallArguments, ToolCallResult"
+    hits = query(
+        f"AppGenAIContent | {since} | extend content = strcat({columns}) "
+        "| where isnotempty(content) | summarize n = count() by RoleName", 4,
+    )  # fmt: skip
+    report.check("privacy: Azure's table for prompts has no content", not hits, str(hits or ""))
     stored = json.dumps(live.azure.store.get(last))
     report.check(
         "privacy: private fields are not in the job", not any(v in stored for v in marks.values())
