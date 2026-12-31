@@ -18,7 +18,7 @@ def remaining(group: str, foundry: str) -> list[str]:
         left.append(f"resource group {group}")
     deleted = az("cognitiveservices", "account", "list-deleted") or []
     left += [f"soft-deleted Foundry account {foundry}" for a in deleted if a["name"] == foundry]
-    identities = az("ad", "sp", "list", "--filter", f"startswith(displayName,'{foundry}')") or []
+    identities = az("ad", "sp", "list", "--display-name", foundry) or []
     left += [f"Entra identity {i['displayName']}" for i in identities]
     return left
 

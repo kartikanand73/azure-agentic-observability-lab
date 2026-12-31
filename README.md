@@ -2,7 +2,7 @@
 
 A small Azure system that reviews synthetic insurance claims with an AI agent, built to answer one question: **when a claim is slow or fails, where did its time go, and who was told?**
 
-It mirrors the AWS Agentic Observability Lab, so the same failures, traces and dashboards can be compared. All data is synthetic, and the agent never makes a coverage decision. See [docs/evidence.md](docs/evidence.md) for what has run in Azure and what has not.
+It mirrors the AWS Agentic Observability Lab, so the same failures, traces and dashboards can be compared. All data is synthetic, and the agent never makes a coverage decision. Both workflow modes have run in Azure. See [docs/evidence.md](docs/evidence.md) for the results, what went wrong on the way, and what has not been tested.
 
 ![Architecture](docs/architecture.svg)
 

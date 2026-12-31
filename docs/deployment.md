@@ -15,6 +15,8 @@ Copy `terraform/terraform.tfvars.example` to `terraform/terraform.tfvars`. Git i
 
 Terraform state is kept on your machine and contains the Application Insights connection string. Git ignores it. Use a remote state store before a second person deploys.
 
+**Confirm the alert address.** Azure emails the recipient a link when `alert_email` is first set. Until they click it, alerts fire but no email is sent. The link expires quickly. To get a new one, remove the address, deploy, then set it again.
+
 ## Deploy
 
 `uv run python scripts/deploy.py` plans, asks for approval, applies, uploads the function code, then deploys the agent. It refuses a plan that deletes or replaces anything unless you add `--allow-delete`. Repeating it is safe: an unchanged agent is not rebuilt.
