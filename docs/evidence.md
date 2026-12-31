@@ -13,7 +13,7 @@ Everything here ran on 30 December 2026 (times in UTC, so 31 December) in East U
 | Alerts fired | `live_tests.py alerts` | Failed jobs and dead letters both fired |
 | Alerts received | Checked in the inbox | Both arrived |
 | Fresh install from nothing | `deploy.py` in an empty clone | Worked in one run, one claim completed |
-| Cleanup of that install | `destroy.py --delete` | CLEANUP |
+| Cleanup of that install | `destroy.py --delete` | 48 resources deleted. Afterwards Azure listed no resource group, soft-deleted account or Entra identity from it |
 
 Durable mode has fewer checks because it has no second queue, so no dead letter and no worker crash to test.
 
@@ -77,6 +77,7 @@ Not checked: what Foundry stores inside its own service.
 | All claims of one timer run shared one trace | Each dispatch starts its own trace |
 | Foundry's service recorded prompts and answers | Left the project unconnected |
 | After a crash recovery, a failed job's message never reached the dead-letter queue | The worker now refuses it until it does |
+| The last cleanup check failed on Windows, because of quoting | Changed the query. The same check does list the main lab, so it can see leftovers |
 | Durable Functions reserves the parameter name `data`, so no activity loaded | Renamed it |
 
 ## Not done
