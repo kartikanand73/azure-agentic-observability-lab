@@ -12,9 +12,10 @@ provider "azurerm" {
   subscription_id     = var.subscription_id
   storage_use_azuread = true
   features {
-    application_insights {
-      # Azure would add its own alert rule and action group, which cleanup then can't remove.
-      disable_generated_rule = true
+    resource_group {
+      # Azure can add its own resources here, such as a smart-detection action group. This group
+      # belongs to the lab alone, so cleanup may remove those too.
+      prevent_deletion_if_contains_resources = false
     }
     cognitive_account {
       purge_soft_delete_on_destroy = true

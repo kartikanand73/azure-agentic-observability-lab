@@ -56,7 +56,7 @@ resource "azurerm_eventgrid_system_topic_event_subscription" "uploads" {
     type = "SystemAssigned"
   }
   storage_blob_dead_letter_destination {
-    storage_account_id          = azurerm_storage_account.claims.id
+    storage_account_id          = azurerm_storage_account.undelivered.id
     storage_blob_container_name = azurerm_storage_container.undelivered.name
   }
   retry_policy {

@@ -40,7 +40,7 @@ It lists the traces of that claim, then their timed steps. Copy a trace ID into 
 
 **Stuck jobs** (`alert-stuck-jobs`): `uv run python scripts/operate.py stuck` lists them. All in `INGESTED`: the timer isn't running. All in `QUEUED`: the worker isn't. If the stuck-job check itself has no recent row in the Workbook, the function app is down.
 
-**Undelivered events** (`alert-undelivered-events`): Event Grid couldn't reach the queue. The event is a file in the `undelivered-events` container. Fix the queue or its role, then upload the claim again.
+**Undelivered events** (`alert-undelivered-events`): Event Grid couldn't reach the queue. The event is a file in the `undelivered-events` container of the `stdead...` storage account. Fix the queue or its role, then upload the claim again.
 
 ## Replay safely
 

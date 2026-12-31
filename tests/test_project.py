@@ -68,7 +68,7 @@ def test_terraform_uses_no_keys_or_broad_roles():
     roles = set(re.findall(r'\.id, "([^"]+)"\]', TERRAFORM["roles.tf"]))
     assert roles and not roles & {"Owner", "Contributor", "User Access Administrator"}
     assert "azurerm_resource_group" not in re.findall(r"\[(azurerm_\w+)", TERRAFORM["roles.tf"])
-    assert text.count("shared_access_key_enabled       = false") == 2
+    assert text.count("shared_access_key_enabled       = false") == 3
 
 
 def test_app_settings_cover_what_the_code_reads():

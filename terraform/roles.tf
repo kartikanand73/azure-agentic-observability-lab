@@ -14,7 +14,7 @@ locals {
   }
   event_grid_roles = {
     deliver     = [azurerm_servicebus_queue.ingestion.id, "Azure Service Bus Data Sender"]
-    undelivered = [azurerm_storage_container.undelivered.id, "Storage Blob Data Contributor"]
+    undelivered = [azurerm_storage_account.undelivered.id, "Storage Blob Data Contributor"]
   }
   operator_roles = var.operator_access ? {
     package     = [azurerm_storage_account.host.id, "Storage Blob Data Contributor"]
@@ -63,6 +63,7 @@ resource "azurerm_cosmosdb_sql_role_assignment" "jobs" {
 
 # New roles take a while to work everywhere in Azure.
 resource "time_sleep" "roles" {
+  triggers        = { event_grid = azurerm_role_assignment.event_grid["undelivered"].id }
   create_duration = "90s"
   depends_on = [
     azurerm_role_assignment.app,
